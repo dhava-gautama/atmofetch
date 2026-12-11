@@ -18,7 +18,7 @@ class TestOgimetImports:
         assert callable(meteo_ogimet)
 
     def test_stations_import(self):
-        from atmofetch.ogimet.stations import stations_ogimet, nearest_stations_ogimet
+        from atmofetch.ogimet.stations import nearest_stations_ogimet, stations_ogimet
 
         assert callable(stations_ogimet)
         assert callable(nearest_stations_ogimet)

@@ -5,6 +5,7 @@ import re
 import time
 from datetime import date, timedelta
 
+import httpx
 import pandas as pd
 from bs4 import BeautifulSoup, Tag
 from tqdm import tqdm
@@ -88,7 +89,7 @@ def ogimet_daily(
 
             try:
                 html = fetch_ogimet(url)
-            except Exception:
+            except httpx.HTTPError:
                 logger.warning("Failed to fetch %s", url)
                 continue
 

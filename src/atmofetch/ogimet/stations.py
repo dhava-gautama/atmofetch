@@ -4,6 +4,7 @@ import logging
 import re
 from datetime import date
 
+import httpx
 import pandas as pd
 
 from atmofetch._utils.network import fetch_ogimet
@@ -83,7 +84,7 @@ def nearest_stations_ogimet(
             df = stations_ogimet(country=c, date_query=date_query)
             if df is not None and not df.empty:
                 frames.append(df)
-        except Exception:
+        except (httpx.HTTPError, RuntimeError):
             logger.warning("Failed to get stations for country '%s'", c)
 
     if not frames:

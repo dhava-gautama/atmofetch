@@ -3,8 +3,8 @@ import math
 import pandas as pd
 import pytest
 
-from atmofetch._utils.distance import spheroid_dist
 from atmofetch._utils.coordinates import get_coord_from_string, precip_split
+from atmofetch._utils.distance import spheroid_dist
 
 
 class TestSpheroidDist:
