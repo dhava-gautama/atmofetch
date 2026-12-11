@@ -3,14 +3,17 @@ from __future__ import annotations
 import gzip
 import io
 import logging
+import zlib
 
+import httpx
 import pandas as pd
 
 from atmofetch._utils.network import download
 
 logger = logging.getLogger(__name__)
 
-_BASE_URL = "https://www.ncei.noaa.gov/pub/data/noaa/"
+_BASE_URL = "https://noaa-isd-pds.s3.amazonaws.com/data/"
+_LAST_ARCHIVE_YEAR = 2025
 
 _COL_WIDTHS = [
     4,
@@ -55,7 +58,10 @@ def meteo_noaa_hourly(
     year: int | list[int] = 2019,
     fm12: bool = True,
 ) -> pd.DataFrame:
-    """Download hourly NOAA Integrated Surface Hourly (ISH) data.
+    """Download historical NOAA Integrated Surface Hourly (ISH) data.
+
+    The legacy ISD archive stopped receiving updates after 2025-08-24.
+    Use NOAA GHCNh for current observations.
 
     Parameters
     ----------
@@ -73,19 +79,23 @@ def meteo_noaa_hourly(
 
     frames: list[pd.DataFrame] = []
     for yr in year:
+        if yr > _LAST_ARCHIVE_YEAR:
+            logger.warning("Legacy NOAA ISD has no data for %s; use NOAA GHCNh", yr)
+            continue
+
         url = f"{_BASE_URL}{yr}/{station}-{yr}.gz"
         try:
             raw = download(url)
-        except Exception:
+        except httpx.HTTPError:
             logger.warning("Failed to download %s", url)
             continue
 
-        if len(raw) < 100:
-            logger.warning("File too small for %s-%s, skipping", station, yr)
+        try:
+            text = gzip.decompress(raw).decode("latin-1")
+            df = pd.read_fwf(io.StringIO(text), widths=_COL_WIDTHS, header=None)
+        except (OSError, EOFError, zlib.error, pd.errors.EmptyDataError):
+            logger.warning("Invalid or empty NOAA ISD archive file: %s", url)
             continue
-
-        text = gzip.decompress(raw).decode("latin-1")
-        df = pd.read_fwf(io.StringIO(text), widths=_COL_WIDTHS, header=None)
 
         if fm12:
             df = df[df.iloc[:, 11] == "FM-12"]

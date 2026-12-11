@@ -3,8 +3,8 @@
 Python package to download *in-situ* meteorological data from publicly available repositories:
 
 - **OGIMET** ([ogimet.com](http://ogimet.com/index.phtml.en)) — up-to-date SYNOP dataset (hourly & daily)
-- **University of Wyoming** ([weather.uwyo.edu](http://weather.uwyo.edu/upperair/)) — atmospheric vertical profiling (sounding) data
-- **NOAA NCEI** ([ncei.noaa.gov](https://www.ncei.noaa.gov/pub/data/noaa/)) — Integrated Surface Hourly (ISH) meteorological data
+- **University of Wyoming** ([Radiosonde Archive](https://weather.uwyo.edu/upperair/sounding.shtml)) — atmospheric vertical profiling (sounding) data
+- **NOAA NCEI** ([ISD archive](https://noaa-isd-pds.s3.amazonaws.com/index.html)) — historical Integrated Surface Data (ISD), also called Integrated Surface Hourly (ISH)
 - **NOAA GML** ([gml.noaa.gov](https://gml.noaa.gov/ccgg/trends/)) — Mauna Loa CO2 monthly measurements
 
 ## Installation
@@ -22,6 +22,11 @@ pip install -e ".[dev]"
 ## Quick Start
 
 ### Download hourly NOAA ISH data
+
+This example uses NOAA's historical fixed-width ISD archive. NOAA stopped updating
+ISD after August 24, 2025. For current observations, NOAA recommends
+[GHCNh](https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly),
+which this package does not yet support.
 
 ```python
 from atmofetch import meteo_noaa_hourly
@@ -89,7 +94,7 @@ print(f"Distance: {km:.1f} km")
 | `meteo_ogimet()` | OGIMET | Hourly or daily SYNOP data |
 | `ogimet_hourly()` | OGIMET | Hourly SYNOP data |
 | `ogimet_daily()` | OGIMET | Daily SYNOP summaries |
-| `meteo_noaa_hourly()` | NOAA ISH | Hourly data (some stations >100 years) |
+| `meteo_noaa_hourly()` | NOAA ISD archive | Historical hourly data; no updates after August 24, 2025 |
 | `meteo_noaa_co2()` | NOAA GML | Monthly CO2 from Mauna Loa |
 | `sounding_wyoming()` | U. Wyoming | Vertical atmospheric profiles (TEMP/BUFR) |
 
